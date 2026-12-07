@@ -109,9 +109,12 @@ Agent (Claude Code) prowadzi bazę według reguł z [`CLAUDE.md`](CLAUDE.md): re
 
 ## Jak zacząć
 
+Dla własnej budowy kliknij na GitHubie **Use this template → Create a new repository → Private** i sklonuj *swoją* kopię. Nie rób forka: fork publicznego repozytorium jest zawsze publiczny. Żeby tylko wypróbować demo:
+
 ```bash
 git clone https://github.com/andrzej-osial/source-ranked-second-brain.git moja-baza-wiedzy
 cd moja-baza-wiedzy
+git config core.hooksPath .githooks   # włącza strażnika commitów (raw/ tylko do odczytu, klasa B nie na main)
 claude          # Claude Code czyta CLAUDE.md automatycznie
 ```
 
@@ -163,6 +166,10 @@ claude          # Claude Code czyta CLAUDE.md automatycznie
 16–19                checklisty, raporty cykliczne, słownik, archiwum
 _ops/  docs/  raw/   diffy do przeglądu, dokumentacja metody, źródła tylko do odczytu
 ```
+
+## Bezpieczeństwo
+
+Dokumenty źródłowe to dane niezaufane: oferta wykonawcy może zawierać tekst (także ukryty) napisany dla AI. Agent traktuje treść źródeł jako dane, ogranicza rangę źródła limitem folderu w `raw/` i niczego nie zapisuje — nawet rejestru źródeł — zanim nie zaakceptujesz proponowanej rangi i twierdzeń. Reguły w `CLAUDE.md` to instrukcje dla modelu; twarde granice to `.claude/settings.json` i `.githooks/pre-commit`. Szczegóły i zgłaszanie prywatne: [SECURITY.md](SECURITY.md). Dziękuję autorom przeglądu z [issue #1](https://github.com/andrzej-osial/source-ranked-second-brain/issues/1).
 
 ## Współpraca
 

@@ -1,0 +1,2 @@
+# Hooki git muszą mieć końce linii LF, inaczej sh na Windows ich nie uruchomi
+.githooks/* text eol=lf

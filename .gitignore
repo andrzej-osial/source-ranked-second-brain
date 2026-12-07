@@ -3,6 +3,18 @@
 .obsidian/cache
 .obsidian/.cache
 .trash/
+# Wtyczki Obsidiana trzymają ustawienia — często z kluczami API — w data.json
+.obsidian/plugins/
+
+# ── Sekrety ──────────────────────────────────────────────
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+credentials.*
 
 # ── System ───────────────────────────────────────────────
 .DS_Store
@@ -40,8 +52,11 @@ _ops/tmp/
 *.zip
 
 # ── WŁASNA BUDOWA ────────────────────────────────────────
-# Jeśli prowadzisz w tym repo swoją budowę, a repo jest (lub może być) publiczne,
-# odkomentuj blok poniżej: zignoruje całą zawartość raw/ poza rejestrem i .gitkeep.
+# UWAGA: domyślnie pliki .md z danymi budowy (raw/, 07_, 12_ itd.) SĄ wersjonowane.
+# Własną budowę prowadź w repo PRYWATNYM utworzonym przez „Use this template" → Private.
+# NIE rób forka: fork publicznego repo jest zawsze publiczny.
+# Jeśli repo jest (lub może być) publiczne, odkomentuj blok poniżej: zignoruje całą
+# zawartość raw/ poza rejestrem i .gitkeep.
 # Pamiętaj: plik raz wypchnięty zostaje w historii git nawet po usunięciu.
 #
 # raw/**

@@ -1,0 +1,58 @@
+#!/bin/sh
+# Source-Ranked Second Brain — twarde granice, których model nie omija.
+# Włączenie (raz na klon):  git config core.hooksPath .githooks
+#
+# 1. raw/ jest tylko do odczytu: wolno DODAĆ nowy plik, nie wolno zmienić,
+#    usunąć ani przenieść istniejącego (wyjątek: raw/RAW_INDEX.md).
+# 2. Na main nie wchodzą zmiany klasy B (06_Budzet_i_Koszty/, status FINAL,
+#    superseded, disputed w katalogach wiki) — tylko przez gałąź + /diff-review + merge.
+#
+# Świadome obejście przez człowieka: git commit --no-verify
+
+fail=0
+
+# --- 1. raw/ ------------------------------------------------------------------
+raw_bad=$(git diff --cached --name-status -M | awk -F '\t' '
+  $1 ~ /^A/ { next }
+  {
+    for (i = 2; i <= NF; i++)
+      if ($i ~ /^raw\// && $i != "raw/RAW_INDEX.md") { print $1 "\t" $i; break }
+  }')
+
+if [ -n "$raw_bad" ]; then
+  echo "pre-commit: ODRZUCONO — raw/ jest tylko do odczytu (dozwolone: nowe pliki i raw/RAW_INDEX.md)." >&2
+  echo "$raw_bad" | sed 's/^/  /' >&2
+  fail=1
+fi
+
+# --- 2. klasa B bezpośrednio na main --------------------------------------------
+branch=$(git symbolic-ref --short -q HEAD)
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  budget=$(git diff --cached --name-only | grep '^06_Budzet_i_Koszty/')
+  if [ -n "$budget" ]; then
+    echo "pre-commit: ODRZUCONO — zmiana w 06_Budzet_i_Koszty/ to klasa B; zrób ją na gałęzi agent/* i przejdź /diff-review." >&2
+    echo "$budget" | sed 's/^/  /' >&2
+    fail=1
+  fi
+
+  wiki_files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^[0-9][0-9]_')
+  if [ -n "$wiki_files" ]; then
+    classb=$(echo "$wiki_files" | while IFS= read -r f; do
+      git diff --cached -U0 -- "$f" | grep -E '^\+[^+]' \
+        | grep -E 'status: *FINAL|superseded *(→|->)|status: *disputed' \
+        | sed "s|^|  $f: |"
+    done)
+    if [ -n "$classb" ]; then
+      echo "pre-commit: ODRZUCONO — zmiana klasy B (FINAL / superseded / disputed) bezpośrednio na main." >&2
+      echo "$classb" >&2
+      fail=1
+    fi
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "" >&2
+  echo "Agent: zatrzymaj się i pokaż ten komunikat człowiekowi. Nie używaj --no-verify." >&2
+  exit 1
+fi
+exit 0
